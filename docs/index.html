@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="TraceLens — interactive demonstration of an offline Python digital forensics and SOC log triage toolkit.">
+<title>TraceLens | SOC Investigation Demo</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#09111f;color:#e9f1fa}
+header{padding:28px max(24px,calc((100vw - 1150px)/2));border-bottom:1px solid #22354a;background:#0d1d2c}
+.logo{color:#5eead4;font-weight:800;letter-spacing:.16em;font-size:13px}
+h1{font-size:clamp(30px,5vw,46px);margin:12px 0 6px;letter-spacing:-.04em}
+.sub{color:#a9bfd1;line-height:1.65;max-width:760px}
+main{max-width:1190px;padding:26px 20px;margin:auto}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 22px}
+a{color:#70e9d4}button,select{border:1px solid #34536a;border-radius:9px;padding:10px 14px;background:#14283c;color:#eaf5ff;font:inherit}
+button{cursor:pointer}button:hover{border-color:#5eead4}button:focus-visible,select:focus-visible{outline:3px solid #5eead4}
+.chip{display:inline-block;background:#173b3e;color:#74ebd7;border:1px solid #2b6667;padding:6px 11px;border-radius:999px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card,.panel{background:#142238;border:1px solid #2b3d55;border-radius:14px;padding:21px}
+.card small{color:#abc0d2}.value{font-size:34px;font-weight:750;color:#63e9cd;margin-top:8px}
+.panel{margin-top:18px}h2{font-size:18px;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+th,td{padding:13px 10px;border-bottom:1px solid #31435b}
+th{color:#abc0d2;font-weight:600}.scroll{overflow-x:auto}
+.alert{border-left:4px solid #f5bd63;background:#1d2a3e;padding:14px 18px;border-radius:8px;margin:10px 0}
+.muted{color:#a9bfd1}.hash{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;font-size:12px}
+.notice{border:1px solid #5a4d32;background:#272419;color:#f8d99a;padding:12px 15px;border-radius:10px;font-size:13px}
+footer{padding:30px 0;color:#9eb2c7;font-size:13px}
+@media(max-width:740px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px}.value{font-size:26px}}
+</style>
+</head>
+<body>
+<header><div class="logo">◈ TRACELENS / DIGITAL FORENSICS</div>
+<h1>Investigation overview</h1>
+<p class="sub">Explore an example SOC investigation using synthetic authentication logs. This browser demo illustrates the output of the Python toolkit.</p>
+<span class="chip">Interactive sample • No uploads • No live monitoring</span>
+</header>
+<main>
+<div class="notice">Demonstration only: all records are synthetic. This page does not execute Python, inspect your computer, or monitor live security events.</div>
+<div class="toolbar"><div><strong>Investigation case</strong> <select id="case" aria-label="Select investigation case"><option value="suspicious">Repeated login failures</option><option value="normal">Routine activity</option></select></div>
+<div><button id="download" type="button">Export sample JSON</button> <a href="https://github.com/sukainahadel-17/TraceLens">View source on GitHub ↗</a></div></div>
+<div class="stats">
+<div class="card"><small>EVENTS ANALYZED</small><div class="value" id="events">7</div></div>
+<div class="card"><small>ALERTS GENERATED</small><div class="value" id="alerts">1</div></div>
+<div class="card"><small>FAILED LOGINS</small><div class="value" id="failed">6</div></div>
+<div class="card"><small>HOSTS OBSERVED</small><div class="value" id="hosts">1</div></div>
+</div>
+<section class="panel"><h2>Evidence integrity</h2><p>File: <strong id="filename"></strong></p>
+<p class="muted">SHA-256 is calculated by the Python CLI for real input files. The hash below is a fixed value from the synthetic sample.</p>
+<p class="hash" id="hash"></p></section>
+<section class="panel"><h2>Detection findings</h2><div id="findings" aria-live="polite"></div></section>
+<section class="panel"><h2>Forensic event timeline</h2><div class="scroll"><table><thead><tr><th>Timestamp (UTC)</th><th>Host</th><th>Source IP</th><th>Event type</th></tr></thead><tbody id="timeline"></tbody></table></div></section>
+<footer>Created by <strong>Sukainah Al Talib</strong> · Educational cybersecurity portfolio project · <a href="https://github.com/sukainahadel-17/TraceLens">TraceLens GitHub</a></footer>
+</main>
+<script>
+"use strict";
+const raw=[
+["2026-12-01T09:00:00Z","lab-server","192.0.2.15","login_failed"],
+["2026-12-01T09:01:00Z","lab-server","192.0.2.15","login_failed"],
+["2026-12-01T09:02:00Z","lab-server","192.0.2.15","login_failed"],
+["2026-12-01T09:03:00Z","lab-server","192.0.2.15","login_failed"],
+["2026-12-01T09:04:00Z","lab-server","192.0.2.15","login_failed"],
+["2026-12-01T09:05:00Z","lab-server","198.51.100.8","login_success"],
+["2026-12-01T09:06:00Z","lab-server","198.51.100.8","login_failed"]
+];
+const cases={
+suspicious:{filename:"auth_events.jsonl",hash:"d2020c80e8d7320c7bd8e4352cef19ebd83a09eab67cac68adeca3ee5bae44b6",events:raw},
+normal:{filename:"routine_activity_demo.jsonl",hash:"Not calculated (browser-only example)",events:[
+["2026-12-01T10:00:00Z","lab-server","198.51.100.8","login_success"],
+["2026-12-01T10:04:00Z","lab-server","203.0.113.11","login_failed"],
+["2026-12-01T10:05:00Z","lab-server","203.0.113.11","login_success"]
+]}
+};
+const $=id=>document.getElementById(id);
+function analyze(events){
+ const groups=new Map(),findings=[];
+ for(const event of events){
+  const [time,host,ip,type]=event;if(type!=="login_failed")continue;
+  const key=host+"|"+ip;const times=groups.get(key)||[];times.push(new Date(time).getTime());groups.set(key,times);
+ }
+ for(const [key,times] of groups){times.sort((a,b)=>a-b);let start=0;
+  for(let end=0;end<times.length;end++){while(times[end]-times[start]>600000)start++;
+   if(end-start+1>=5){const [host,ip]=key.split("|");findings.push({rule:"AUTH-001",host,source_ip:ip,count:end-start+1,reason:"Repeated failed logins within 10 minutes"});break;}
+  }
+ }
+ return findings;
+}
+function render(){
+ const data=cases[$("case").value],findings=analyze(data.events);
+ $("events").textContent=data.events.length;$("alerts").textContent=findings.length;
+ $("failed").textContent=data.events.filter(e=>e[3]==="login_failed").length;
+ $("hosts").textContent=new Set(data.events.map(e=>e[1])).size;
+ $("filename").textContent=data.filename;$("hash").textContent=data.hash;
+ $("findings").replaceChildren();
+ if(!findings.length){const p=document.createElement("p");p.className="muted";p.textContent="No alert triggered for this sample. This does not prove the system is secure.";$("findings").append(p);}
+ for(const f of findings){const div=document.createElement("div");div.className="alert";div.textContent=f.rule+" • "+f.host+" • "+f.source_ip+" • "+f.count+" failures — "+f.reason;$("findings").append(div);}
+ $("timeline").replaceChildren();
+ for(const e of data.events){const tr=document.createElement("tr");for(const v of e){const td=document.createElement("td");td.textContent=v;tr.append(td)}$("timeline").append(tr);}
+}
+$("case").addEventListener("change",render);
+$("download").addEventListener("click",()=>{
+ const data=cases[$("case").value];const payload={case:$("case").value,synthetic:true,evidence:data.filename,events:data.events.map(([timestamp,host,source_ip,event_type])=>({timestamp,host,source_ip,event_type})),alerts:analyze(data.events)};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tracelens-demo-"+$("case").value+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+render();
+</script>
+</body></html>
