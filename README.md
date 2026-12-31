@@ -11,6 +11,8 @@
 
 **Created by Sukainah Al Talib**
 
+[**▶ Try the Interactive Demo**](https://sukainahadel-17.github.io/TraceLens/) · [**Source Code**](https://github.com/sukainahadel-17/TraceLens)
+
 </div>
 
 ---
@@ -57,6 +59,12 @@ JSONL authentication logs
 
 **Example result:** The synthetic sample contains **7 events**, **6 failed logins**, and **1 detection alert**.
 
+## Browser demo
+
+**[Launch TraceLens Interactive Demo](https://sukainahadel-17.github.io/TraceLens/)** — Explore two synthetic authentication-log cases, inspect findings and timelines, and export sample JSON. No installation required.
+
+The browser demo is a standalone JavaScript visualization with built-in synthetic examples. **It does not execute the Python analyzer or accept live log uploads.** The local Python toolkit below performs evidence hashing and log analysis.
+
 ## Run locally (Windows / macOS / Linux)
 
 Requires **Python 3.10+**. Download or clone this repository, then open a terminal **inside the extracted project folder**.
@@ -93,6 +101,7 @@ samples/auth_events.jsonl     Synthetic demonstration data
 tests/                        Unit tests
 .github/workflows/tests.yml   Continuous integration
 docs/PROJECT_STATUS.md        Scope and limitations
+docs/index.html               Interactive browser demo (synthetic examples)
 ```
 
 ## Detection methodology
@@ -104,7 +113,8 @@ docs/PROJECT_STATUS.md        Scope and limitations
 - [ ] Native Windows Event Log and Linux authentication log importers
 - [ ] Evidence manifest and chain-of-custody workflow
 - [ ] Additional explainable detection rules
-- [ ] Interactive dashboard with case filtering
+- [x] Standalone browser demo with two synthetic case selections
+- [ ] Interactive Python-backed dashboard with case filtering
 - [ ] Exportable analyst case reports
 
 These features are **planned, not implemented**.
@@ -117,7 +127,7 @@ Use only data you own or are authorized to analyze. Do not upload credentials, r
 
 **Sukainah Al Talib** — Cybersecurity student interested in **Python, Digital Forensics, and SOC Analysis**.
 
-[GitHub Profile](https://github.com/sukainahadel-17) · [LinkedIn](https://www.linkedin.com/in/sukainahadel/)
+[GitHub Profile](https://github.com/sukainahadel-17) · [LinkedIn](https://www.linkedin.com/in/sukainah-talib129/)
 
 ---
 
