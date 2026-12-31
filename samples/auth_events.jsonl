@@ -1,0 +1,7 @@
+{"timestamp":"2026-12-01T09:00:00Z","host":"lab-server","source_ip":"192.0.2.15","event_type":"login_failed"}
+{"timestamp":"2026-12-01T09:01:00Z","host":"lab-server","source_ip":"192.0.2.15","event_type":"login_failed"}
+{"timestamp":"2026-12-01T09:02:00Z","host":"lab-server","source_ip":"192.0.2.15","event_type":"login_failed"}
+{"timestamp":"2026-12-01T09:03:00Z","host":"lab-server","source_ip":"192.0.2.15","event_type":"login_failed"}
+{"timestamp":"2026-12-01T09:04:00Z","host":"lab-server","source_ip":"192.0.2.15","event_type":"login_failed"}
+{"timestamp":"2026-12-01T09:05:00Z","host":"lab-server","source_ip":"198.51.100.8","event_type":"login_success"}
+{"timestamp":"2026-12-01T09:06:00Z","host":"lab-server","source_ip":"198.51.100.8","event_type":"login_failed"}
