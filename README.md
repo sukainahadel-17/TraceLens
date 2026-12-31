@@ -1,60 +1,124 @@
+<div align="center">
+
 # TraceLens
-### Python Digital Forensics & SOC Log Triage Toolkit
+### Python Digital Forensics & SOC Log Analysis Toolkit
+
+**From digital evidence to explainable security alerts.**
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Stage](https://img.shields.io/badge/stage-educational%20MVP-f59e0b)
-![Tests](https://img.shields.io/badge/tests-4%20unit%20tests-14b8a6)
+![Stage](https://img.shields.io/badge/Stage-Educational%20MVP-14b8a6)
+![CI](https://github.com/sukainahadel-17/TraceLens/actions/workflows/tests.yml/badge.svg)
 
-> From digital evidence to explainable security alerts.
+**Created by Sukainah Al Talib**
 
-TraceLens is an offline Python project that connects **digital evidence integrity** with **SOC alert triage**. It hashes evidence files, parses synthetic authentication logs, creates an event timeline, and identifies repeated failed-login activity using an explainable detection rule.
+</div>
 
-## Pipeline
+---
+
+## Overview
+
+TraceLens is a Python-based **offline digital forensics and SOC triage toolkit**. It analyzes authentication logs, verifies evidence integrity using SHA-256, identifies repeated failed logins, and generates investigation reports.
+
+The project connects Python programming, digital forensics, and entry-level SOC investigation workflows. It currently uses **synthetic, authorized demonstration data**.
+
+## Investigation pipeline
 
 ```text
-JSONL evidence -> SHA-256 integrity hash -> UTC event normalization
-       -> rolling-window detection (AUTH-001) -> timeline + JSON report
+JSONL authentication logs
+          |
+          v
+  SHA-256 evidence hash
+          |
+          v
+ Parse & normalize to UTC
+          |
+          v
+ Failed-login detection (AUTH-001)
+          |
+          +----> JSON report
+          |
+          +----> Offline HTML dashboard
+                  |-- Events analyzed
+                  |-- Detection findings
+                  |-- Evidence integrity
+                  |-- Forensic timeline
 ```
 
-## Features available in v0.1
-- SHA-256 evidence integrity hashing
-- JSONL authentication-event parsing with timezone normalization
-- Rolling-window failed-login detection grouped by source IP and host
-- Chronological investigation timeline and JSON report
-- Four unit tests and GitHub Actions workflow
+## Implemented features
 
-## Quick start
+| Capability | Implementation |
+|---|---|
+| Evidence integrity | SHA-256 hash of the input evidence file |
+| Log analysis | JSONL authentication events with UTC normalization |
+| Detection | Five failed logins from the same IP and host within ten minutes (configurable in CLI) |
+| Investigation timeline | Chronologically sorted events |
+| Reporting | JSON export and standalone offline HTML dashboard |
+| Validation | Automated unit tests with GitHub Actions |
 
-Requires Python 3.10+.
+**Example result:** The synthetic sample contains **7 events**, **6 failed logins**, and **1 detection alert**.
+
+## Run locally (Windows / macOS / Linux)
+
+Requires **Python 3.10+**. Download or clone this repository, then open a terminal **inside the extracted project folder**.
 
 ```bash
 python -m pip install -e .
-tracelens samples/auth_events.jsonl --output report.json
 python -m unittest discover -s tests -v
 ```
 
-The sample contains synthetic events using reserved documentation IP addresses. The report identifies repeated failed logins as a triage signal, **not proof of an intrusion**.
+Generate a JSON report:
 
-## Input format
-
-Each line is a JSON object with `timestamp`, `host`, `source_ip`, and `event_type`. Failed authentication events use `login_failed`.
-
-## Repository layout
-
-```text
-src/tracelens/       Python parser, detection engine, and CLI
-samples/             Synthetic authentication events
-tests/               Unit tests
-docs/                Project status and limitations
-.github/workflows/   Automated test workflow
+```bash
+python -m tracelens.cli samples/auth_events.jsonl --output report.json
 ```
 
-## Planned improvements (not implemented yet)
+Generate the HTML investigation dashboard:
 
-Windows/Linux native log importers, evidence chain-of-custody manifests, multiple detection rules, analyst dashboard, and HTML/PDF reports.
+```bash
+python scripts/generate_dashboard.py samples/auth_events.jsonl --output tracelens-report.html
+```
 
-## Ethics and scope
+Open `tracelens-report.html` in your browser. On Windows, you can run `start tracelens-report.html`.
 
-Analyze only data you own or are authorized to handle. Never upload credentials or sensitive production logs. This is an educational MVP, not a production SIEM or a validated forensic acquisition tool.
+> **Note:** This is an offline, generated HTML report, not a live SOC platform. The dashboard displays findings from the provided file; it does not monitor networks continuously.
 
-**Portfolio skills:** Python, digital evidence integrity, event normalization, detection engineering, SOC triage, automated testing.
+## Project structure
+
+```text
+src/tracelens/core.py         Evidence hashing, parsing and detection
+src/tracelens/cli.py          Command-line JSON report
+src/tracelens/dashboard.py    Offline HTML investigation report
+scripts/generate_dashboard.py Dashboard generation entry point
+samples/auth_events.jsonl     Synthetic demonstration data
+tests/                        Unit tests
+.github/workflows/tests.yml   Continuous integration
+docs/PROJECT_STATUS.md        Scope and limitations
+```
+
+## Detection methodology
+
+**AUTH-001** groups failed authentication events by source IP and host, then checks a rolling time window. It raises an alert when the threshold is met. This is a **triage signal**, not proof of compromise: legitimate user mistakes and automation can also trigger repeated failures.
+
+## Roadmap
+
+- [ ] Native Windows Event Log and Linux authentication log importers
+- [ ] Evidence manifest and chain-of-custody workflow
+- [ ] Additional explainable detection rules
+- [ ] Interactive dashboard with case filtering
+- [ ] Exportable analyst case reports
+
+These features are **planned, not implemented**.
+
+## Ethics and limitations
+
+Use only data you own or are authorized to analyze. Do not upload credentials, real user data, or sensitive logs to public repositories. This project is an educational prototype and is not a validated forensic acquisition suite or production SIEM.
+
+## Author
+
+**Sukainah Al Talib** — Cybersecurity student interested in **Python, Digital Forensics, and SOC Analysis**.
+
+[GitHub Profile](https://github.com/sukainahadel-17) · [LinkedIn](https://www.linkedin.com/in/sukainahadel/)
+
+---
+
+*Built to demonstrate practical, explainable security analysis—not just a dashboard mockup.*
